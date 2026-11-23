@@ -1,0 +1,2 @@
+class ScanError(RuntimeError):
+    pass
