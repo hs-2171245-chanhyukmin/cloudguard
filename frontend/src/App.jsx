@@ -11,12 +11,36 @@ const CostCharts = lazy(() => import("./components/CostCharts.jsx"));
 const money = (value) => Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const activeStatuses = new Set(["running", "RUNNING", "available", "RUNNABLE", "IN_USE"]);
 
+function combineLiveScans(previousScan, newScan, scannedProviders) {
+  const resources = [
+    ...(previousScan?.resources || []).filter(
+      (resource) => !scannedProviders.includes(resource.provider),
+    ),
+    ...newScan.resources,
+  ];
+  const leaks = resources.filter((resource) => resource.is_leak);
+
+  return {
+    scanned_at: newScan.scanned_at,
+    resources,
+    total_monthly_cost: Number(
+      resources.reduce((sum, resource) => sum + resource.monthly_cost, 0).toFixed(2),
+    ),
+    total_resources: resources.length,
+    leak_count: leaks.length,
+    potential_savings: Number(
+      leaks.reduce((sum, resource) => sum + resource.monthly_cost, 0).toFixed(2),
+    ),
+  };
+}
+
 function readableError(error) {
   return error.response?.data?.detail || error.message || "요청을 처리하지 못했습니다.";
 }
 
 export default function App() {
   const [scan, setScan] = useState(null);
+  const [scanMode, setScanMode] = useState("demo");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -27,6 +51,7 @@ export default function App() {
     setError("");
     try {
       setScan(await getDemoScan());
+      setScanMode("demo");
       setNotice("데모 리소스 데이터로 갱신했습니다.");
     } catch (requestError) {
       setError(readableError(requestError));
@@ -39,7 +64,20 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      setScan(await postLiveScan(payload));
+      const newScan = await postLiveScan(payload);
+      const scannedProviders = [];
+      if (payload.aws_region && (payload.aws_use_instance_role || payload.aws_access_key_id)) {
+        scannedProviders.push("aws");
+      }
+      if (payload.gcp_service_account_json) scannedProviders.push("gcp");
+      if (payload.azure_subscription_id) scannedProviders.push("azure");
+
+      setScan((previousScan) => combineLiveScans(
+        scanMode === "live" ? previousScan : null,
+        newScan,
+        scannedProviders,
+      ));
+      setScanMode("live");
       setModalOpen(false);
       setNotice("클라우드 리소스 조회를 완료했습니다.");
     } catch (requestError) {
@@ -64,10 +102,11 @@ export default function App() {
   const resources = scan?.resources || [];
   const total = scan?.total_monthly_cost || 0;
   const activeCount = resources.filter((resource) => activeStatuses.has(resource.status)).length;
+  const providerCount = new Set(resources.map((resource) => resource.provider)).size;
 
   return (
     <div className="app-shell" id="top">
-      <Header onLoadDemo={loadDemo} onOpenAccounts={() => setModalOpen(true)} loading={loading} />
+      <Header onLoadDemo={loadDemo} onOpenAccounts={() => setModalOpen(true)} loading={loading} providerCount={providerCount} />
       <main className="dashboard-main">
         <div className="page-intro">
           <div>

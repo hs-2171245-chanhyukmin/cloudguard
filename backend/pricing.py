@@ -16,6 +16,10 @@ HOURLY_PRICING_USD = {
     "aws:rds:db.t3.medium": 0.068,
     "gcp:cloud_sql:db-f1-micro": 0.025,
     "gcp:cloud_sql:db-g1-small": 0.05,
+    "azure:virtual_machine:standard_b1s": 0.012,
+    "azure:virtual_machine:standard_b1ms": 0.015,
+    "azure:virtual_machine:standard_b2s": 0.0416,
+    "azure:virtual_machine:standard_b2ms": 0.0832,
     "cloud:network:unattached_static_ip": 0.005,
 }
 

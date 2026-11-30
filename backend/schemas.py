@@ -36,6 +36,10 @@ class ScanRequest(BaseModel):
     gcp_service_account_json: Optional[Dict[str, Any]] = None
     gcp_project_id: Optional[str] = None
     gcp_zone: Optional[str] = None
+    azure_tenant_id: Optional[str] = None
+    azure_client_id: Optional[str] = None
+    azure_client_secret: Optional[SecretStr] = None
+    azure_subscription_id: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_credentials(self) -> "ScanRequest":
@@ -68,13 +72,33 @@ class ScanRequest(BaseModel):
             and (self.gcp_project_id or "").strip()
             and (self.gcp_zone or "").strip()
         )
+        azure_present = any(
+            value
+            for value in (
+                self.azure_tenant_id,
+                self.azure_client_id,
+                self.azure_subscription_id,
+                self.azure_client_secret.get_secret_value()
+                if self.azure_client_secret
+                else "",
+            )
+        )
+        azure_complete = bool(
+            (self.azure_tenant_id or "").strip()
+            and (self.azure_client_id or "").strip()
+            and self.azure_client_secret
+            and self.azure_client_secret.get_secret_value().strip()
+            and (self.azure_subscription_id or "").strip()
+        )
 
-        if (aws_present and not (aws_complete or aws_role_complete)) or (
-            gcp_present and not gcp_complete
+        if (
+            (aws_present and not (aws_complete or aws_role_complete))
+            or (gcp_present and not gcp_complete)
+            or (azure_present and not azure_complete)
         ):
             raise ValueError("입력한 클라우드의 인증 정보와 리전/프로젝트 정보를 모두 입력해야 합니다.")
-        if not (aws_complete or aws_role_complete or gcp_complete):
-            raise ValueError("AWS 인증 정보 또는 GCP 서비스 계정 정보를 입력해야 합니다.")
+        if not (aws_complete or aws_role_complete or gcp_complete or azure_complete):
+            raise ValueError("AWS, GCP 또는 Azure 인증 정보를 입력해야 합니다.")
         return self
 
 

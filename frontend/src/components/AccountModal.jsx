@@ -8,6 +8,10 @@ const initialForm = {
   gcp_service_account_json: "",
   gcp_project_id: "",
   gcp_zone: "asia-northeast3-a",
+  azure_tenant_id: "",
+  azure_client_id: "",
+  azure_client_secret: "",
+  azure_subscription_id: "",
 };
 
 export default function AccountModal({ onClose, onConnect }) {
@@ -51,7 +55,7 @@ export default function AccountModal({ onClose, onConnect }) {
         setError("AWS 리전을 입력해 주세요.");
         return;
       }
-    } else {
+    } else if (provider === "gcp") {
       let serviceAccount;
       try {
         serviceAccount = JSON.parse(form.gcp_service_account_json);
@@ -68,6 +72,22 @@ export default function AccountModal({ onClose, onConnect }) {
         gcp_project_id: form.gcp_project_id.trim(),
         gcp_zone: form.gcp_zone.trim(),
       };
+    } else {
+      payload = {
+        azure_tenant_id: form.azure_tenant_id.trim(),
+        azure_client_id: form.azure_client_id.trim(),
+        azure_client_secret: form.azure_client_secret,
+        azure_subscription_id: form.azure_subscription_id.trim(),
+      };
+      if (
+        !payload.azure_tenant_id
+        || !payload.azure_client_id
+        || !payload.azure_client_secret
+        || !payload.azure_subscription_id
+      ) {
+        setError("Azure Tenant ID, Client ID, Client Secret, Subscription ID를 모두 입력해 주세요.");
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -95,7 +115,7 @@ export default function AccountModal({ onClose, onConnect }) {
         </div>
         <span className="section-kicker">SECURE CONNECTION</span>
         <h2 id="account-title">클라우드 계정 연동</h2>
-        <p className="modal-intro">모니터링할 클라우드 계정의 읽기 권한 인증 정보를 입력하세요.</p>
+        <p className="modal-intro">AWS, GCP, Azure를 차례로 조회하면 결과를 한 화면에서 함께 볼 수 있습니다.</p>
 
         <div className="provider-tabs" role="tablist" aria-label="클라우드 제공사">
           <button className={provider === "aws" ? "provider-tab selected" : "provider-tab"} onClick={() => { setProvider("aws"); setError(""); }} role="tab" aria-selected={provider === "aws"}>
@@ -103,6 +123,9 @@ export default function AccountModal({ onClose, onConnect }) {
           </button>
           <button className={provider === "gcp" ? "provider-tab selected" : "provider-tab"} onClick={() => { setProvider("gcp"); setError(""); }} role="tab" aria-selected={provider === "gcp"}>
             <span className="provider-dot gcp-dot" /> GCP
+          </button>
+          <button className={provider === "azure" ? "provider-tab selected" : "provider-tab"} onClick={() => { setProvider("azure"); setError(""); }} role="tab" aria-selected={provider === "azure"}>
+            <span className="provider-dot azure-dot" /> Azure
           </button>
         </div>
 
@@ -129,7 +152,7 @@ export default function AccountModal({ onClose, onConnect }) {
               <label className="field-label" htmlFor="aws-region">Region</label>
               <input id="aws-region" value={form.aws_region} onChange={update("aws_region")} placeholder="ap-northeast-2" />
             </>
-          ) : (
+          ) : provider === "gcp" ? (
             <>
               <label className="field-label" htmlFor="gcp-json">Service Account JSON</label>
               <textarea id="gcp-json" className="json-input" spellCheck="false" value={form.gcp_service_account_json} onChange={update("gcp_service_account_json")} placeholder={'{\n  "type": "service_account",\n  ...\n}'} />
@@ -137,6 +160,17 @@ export default function AccountModal({ onClose, onConnect }) {
               <input id="gcp-project" value={form.gcp_project_id} onChange={update("gcp_project_id")} placeholder="my-cloud-project" />
               <label className="field-label" htmlFor="gcp-zone">Zone</label>
               <input id="gcp-zone" value={form.gcp_zone} onChange={update("gcp_zone")} placeholder="asia-northeast3-a" />
+            </>
+          ) : (
+            <>
+              <label className="field-label" htmlFor="azure-tenant-id">Tenant ID</label>
+              <input id="azure-tenant-id" autoComplete="off" value={form.azure_tenant_id} onChange={update("azure_tenant_id")} placeholder="Entra ID Directory (tenant) ID" />
+              <label className="field-label" htmlFor="azure-client-id">Client ID</label>
+              <input id="azure-client-id" autoComplete="off" value={form.azure_client_id} onChange={update("azure_client_id")} placeholder="Application (client) ID" />
+              <label className="field-label" htmlFor="azure-client-secret">Client Secret</label>
+              <input id="azure-client-secret" type="password" autoComplete="new-password" value={form.azure_client_secret} onChange={update("azure_client_secret")} placeholder="Client secret value" />
+              <label className="field-label" htmlFor="azure-subscription-id">Subscription ID</label>
+              <input id="azure-subscription-id" autoComplete="off" value={form.azure_subscription_id} onChange={update("azure_subscription_id")} placeholder="Azure 구독 ID" />
             </>
           )}
 

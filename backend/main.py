@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .pricing import calculate_monthly_cost
 from .scanners import ScanError
 from .scanners.aws_scanner import scan_aws_resources
+from .scanners.azure_scanner import scan_azure_resources
 from .scanners.gcp_scanner import scan_gcp_resources
 from .schemas import CloudProvider, ResourceItem, ScanRequest, ScanResponse
 
@@ -202,6 +203,20 @@ def scan_live(request: ScanRequest) -> ScanResponse:
                     service_account_info=request.gcp_service_account_json,
                     project_id=request.gcp_project_id,
                     zone=request.gcp_zone,
+                )
+            )
+        if (
+            request.azure_tenant_id
+            and request.azure_client_id
+            and request.azure_client_secret
+            and request.azure_subscription_id
+        ):
+            resources.extend(
+                scan_azure_resources(
+                    tenant_id=request.azure_tenant_id,
+                    client_id=request.azure_client_id,
+                    client_secret=request.azure_client_secret.get_secret_value(),
+                    subscription_id=request.azure_subscription_id,
                 )
             )
     except ScanError as exc:

@@ -1,6 +1,6 @@
 import { Activity, Cloud, Database, RefreshCw, ShieldCheck } from "lucide-react";
 
-export default function Header({ onLoadDemo, onOpenAccounts, loading }) {
+export default function Header({ onLoadDemo, onOpenAccounts, loading, providerCount }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -14,7 +14,7 @@ export default function Header({ onLoadDemo, onOpenAccounts, loading }) {
         <div className="header-meta">
           <span className="environment-pill"><Activity size={13} /> LIVE MONITOR</span>
           <span className="header-divider" />
-          <span className="provider-mini"><Database size={14} /> 3 providers</span>
+          <span className="provider-mini"><Database size={14} /> {providerCount} providers</span>
         </div>
         <div className="header-actions">
           <button className="button button-quiet" onClick={onLoadDemo} disabled={loading}>

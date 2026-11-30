@@ -4,4 +4,7 @@ pydantic
 boto3
 google-cloud-compute
 google-auth
+azure-identity
+azure-mgmt-compute
+azure-mgmt-network
 python-multipart

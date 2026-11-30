@@ -193,12 +193,13 @@ tbody tr.leak-row { background: #ff777004; }
 .icon-button:hover { border-color: #37454a; background: #192327; color: #e1eae4; }
 .account-modal h2 { margin: 6px 0 0; color: #edf3ee; font-family: "Space Grotesk", sans-serif; font-size: 22px; letter-spacing: 0; }
 .modal-intro { margin: 8px 0 18px; color: #879591; font-size: 11px; }
-.provider-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid #26343a; border-radius: 6px; background: #0c1316; }
+.provider-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid #26343a; border-radius: 6px; background: #0c1316; }
 .provider-tab { height: 34px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #84918d; cursor: pointer; font-size: 11px; font-weight: 700; }
 .provider-tab.selected { border-color: #33423f; background: #1b2728; color: #e5eee8; }
 .provider-dot { width: 7px; height: 7px; border-radius: 50%; }
 .aws-dot { background: #f2a45b; }
 .gcp-dot { background: #71a9ff; }
+.azure-dot { background: #69d7e8; }
 .account-form { display: flex; flex-direction: column; margin-top: 17px; }
 .field-label { margin: 0 0 6px; color: #aab7b1; font-size: 10px; font-weight: 700; }
 .auth-mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; margin-bottom: 14px; border: 1px solid #29363b; border-radius: 5px; background: #0c1316; }
