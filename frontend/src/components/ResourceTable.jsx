@@ -21,18 +21,38 @@ export default function ResourceTable({ resources }) {
   const [provider, setProvider] = useState("all");
   const [leaksOnly, setLeaksOnly] = useState(false);
   const [copiedId, setCopiedId] = useState("");
+  const [copyFailedId, setCopyFailedId] = useState("");
   const filtered = resources.filter((resource) => {
     return (provider === "all" || resource.provider === provider) && (!leaksOnly || resource.is_leak);
   });
 
+  function copyText(text) {
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    if (!copied) throw new Error("Clipboard copy failed");
+  }
+
   async function copyCommand(resource) {
     if (!resource.cli_cleanup_cmd) return;
     try {
-      await navigator.clipboard.writeText(resource.cli_cleanup_cmd);
+      await copyText(resource.cli_cleanup_cmd);
       setCopiedId(resource.resource_id);
+      setCopyFailedId("");
       window.setTimeout(() => setCopiedId(""), 1800);
     } catch {
-      setCopiedId("");
+      setCopyFailedId(resource.resource_id);
+      window.setTimeout(() => setCopyFailedId(""), 1800);
     }
   }
 
@@ -104,7 +124,7 @@ export default function ResourceTable({ resources }) {
                 <td className="action-column">
                   <button className="copy-command" onClick={() => copyCommand(resource)} disabled={!resource.cli_cleanup_cmd} title={resource.cli_cleanup_cmd || "명령어 없음"}>
                     {copiedId === resource.resource_id ? <Check size={14} /> : <Clipboard size={14} />}
-                    {copiedId === resource.resource_id ? "복사됨" : "CLI 복사"}
+                    {copiedId === resource.resource_id ? "복사됨" : copyFailedId === resource.resource_id ? "복사 실패" : "CLI 복사"}
                   </button>
                 </td>
               </tr>
