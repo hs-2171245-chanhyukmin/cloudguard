@@ -190,9 +190,12 @@ CloudGuard는 멀티 클라우드 리소스와 비용을 통합 조회하고 과
 
 - 프론트엔드 프로덕션 빌드: 성공
 - 백엔드 Python 문법 검사: 성공
+- 백엔드 헬스 API 검증: 성공
+- GitHub 저장소 공개 설정: 성공
 - 프론트엔드 빌드 결과: `frontend/dist`
 - 배포 안내 문서: `deploy/DEPLOY_GUIDE.md`
 - GitHub 저장소: https://github.com/hs-2171245-chanhyukmin/cloudguard
+- GitHub 공개 설정: 공개(Public) 확인
 
 ## 13. 참고 사항
 
